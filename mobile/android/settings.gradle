@@ -1,0 +1,46 @@
+pluginManagement {
+    def localProperties = new Properties()
+    def localPropertiesFile = file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.withInputStream { localProperties.load(it) }
+    }
+
+    def flutterSdkPath = {
+        def sdkPath = localProperties.getProperty("flutter.sdk")
+        assert sdkPath != null, "flutter.sdk not set in local.properties"
+        return sdkPath
+    }()
+
+    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+        
+        // Configuration Mapbox (Source: [cite: 2, 7])
+        maven {
+            url "https://api.mapbox.com/downloads/v2/releases/maven"
+            authentication {
+                basic(BasicAuthentication)
+            }
+            credentials {
+                username = "mapbox"
+                // Récupère le token secret depuis local.properties 
+                password = localProperties.getProperty("MAPBOX_DOWNLOADS_TOKEN") ?: ""
+            }
+        }
+    }
+}
+
+plugins {
+    id "dev.flutter.flutter-plugin-loader" version "1.0.0"
+    
+    // Mise à jour vers 8.6.0 pour compatibilité Flutter (Source: )
+    id "com.android.application" version "8.6.0" apply false
+    
+    // Mise à jour vers 2.1.0 pour compatibilité Kotlin (Source: )
+    id "org.jetbrains.kotlin.android" version "2.1.0" apply false
+}
+
+include ":app"
